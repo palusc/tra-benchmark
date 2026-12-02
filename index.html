@@ -537,14 +537,29 @@
       const rm = DATA.real_market && DATA.real_market.audit_real_market;
       const rmEl = document.getElementById("rm-audit-tbody");
       if (rm && rmEl) {
+        const c6 = rm["TRA$H 6.0 Base (TJR Limit)"];
+        const r6 = rm["TRA$H 6.0 Rep (TJR Limit)"];
         const c5 = rm["TRA$H 5.0 Clean Base"];
         const s5p = rm["TRA$H 5.0 S+ Base"];
         const r5 = rm["TRA$H 5.0 Clean Rep"];
         const c4 = rm["TRA$ 4.0 Base"];
         const c3 = rm["TRA$ 3.5 (g4_24)"];
         const rows = [];
+        const c6Promoted = c6 && (c6.promoted === true || c6.pts_15s_fix > 671.4);
+        if (c6Promoted) rows.push([
+          `🏆 TRA$H 6.0 Base (${c6.exec_key || "TJR Limit"} · ${c6.retrace_atr || 0.05} ATR)`, "is-tra",
+          `${Math.max(c6.pts_15s_fix || 0, c6.pts_15s_cppi || 0).toFixed(1)} <span style="font-size:10px;opacity:0.8;">(${c6.primary_pts.toFixed(0)} P)</span>`, Math.max(c6.pts_15s_fix || 0, c6.pts_15s_cppi || 0),
+          c6.seed5.mean_pts, `${c6.seed5.all4_seeds}/5`, c6.avg_pf, c6.min_pf, c6.sum_return_pct, c6.worst_fold_dd_pct, c6.ret_dd_ratio,
+          c6.brutal_stress ? `+${c6.brutal_stress.sum_return_pct.toFixed(2)}% (${c6.brutal_stress_pts.toFixed(0)} Pkt)` : "—",
+        ]);
+        if (c6Promoted && r6) rows.push([
+          "⚡ TRA$H 6.0 Rep (0,65% Aggressiv)", "is-rep",
+          r6.pts_15s.toFixed(1), r6.pts_15s,
+          null, r6.positive_folds || "4/4", r6.avg_pf, r6.min_pf, r6.sum_return_pct, r6.worst_fold_dd_pct, r6.ret_dd_ratio,
+          "0,65% Risiko-Modus",
+        ]);
         if (c5) rows.push([
-          "★ TRA$H 5.0 Base (0,30% Fix)", "is-tra",
+          "★ TRA$H 5.0 Base (0,30% Fix · Market)", "is-tra",
           `${c5.pts_9s.toFixed(1)} <span style="font-size:10px;opacity:0.8;">(773,6 P)</span>`, c5.pts_9s,
           c5.seed3.mean_pts, `${c5.seed3.all4_seeds}/3`, c5.avg_pf, c5.min_pf, c5.sum_return_pct, c5.worst_fold_dd_pct, c5.ret_dd_ratio,
           `+${c5.slip_2x.sum_return_pct.toFixed(2)}% (PF ${c5.slip_2x.avg_pf.toFixed(2)})`,
@@ -576,15 +591,15 @@
         rmEl.innerHTML = rows.map(r => `
           <tr class="${r[1]}">
             <td><strong>${r[0]}</strong></td>
-            <td class="${hmClass(r[3], [450, 520, 620, 665])}">${r[2]}</td>
-            <td class="${r[4] !== null ? hmClass(r[4], [450, 520, 620, 655]) : "num"}">${r[4] !== null ? r[4].toFixed(1) : "—"}</td>
+            <td class="${hmClass(r[3], [480, 620, 750, 880])}">${r[2]}</td>
+            <td class="${r[4] !== null ? hmClass(r[4], [480, 620, 750, 860]) : "num"}">${r[4] !== null ? r[4].toFixed(1) : "—"}</td>
             <td class="hm hm-5">${r[5]}</td>
-            <td class="${hmClass(r[6], [1.45, 1.65, 1.90, 2.05])}">${r[6].toFixed(3)}</td>
-            <td class="${r[7] !== null ? hmClass(r[7], [1.10, 1.25, 1.35, 1.42]) : "num"}">${r[7] !== null ? r[7].toFixed(3) : "—"}</td>
-            <td class="${hmClass(r[8], [8.5, 10.5, 13.5, 15.0])}">+${r[8].toFixed(2)}%</td>
-            <td class="${hmClass(r[8] / PERIOD_YRS, [7.0, 9.0, 11.5, 12.7])}">+${(r[8] / PERIOD_YRS).toFixed(1)}%</td>
-            <td class="${hmClass(Math.abs(r[9]), [2.5, 1.95, 1.50, 1.05], true)}">${r[9].toFixed(2)}%</td>
-            <td class="${hmClass(r[10], [4.5, 6.5, 9.5, 10.5])}">${r[10].toFixed(2)}×</td>
+            <td class="${hmClass(r[6], [1.45, 1.80, 2.15, 2.50])}">${r[6].toFixed(3)}</td>
+            <td class="${r[7] !== null ? hmClass(r[7], [1.10, 1.35, 1.55, 1.80]) : "num"}">${r[7] !== null ? r[7].toFixed(3) : "—"}</td>
+            <td class="${hmClass(r[8], [8.5, 12.0, 16.0, 20.0])}">+${r[8].toFixed(2)}%</td>
+            <td class="${hmClass(r[8] / PERIOD_YRS, [7.0, 10.0, 13.5, 17.0])}">+${(r[8] / PERIOD_YRS).toFixed(1)}%</td>
+            <td class="${hmClass(Math.abs(r[9]), [2.5, 1.95, 1.40, 0.95], true)}">${r[9].toFixed(2)}%</td>
+            <td class="${hmClass(r[10], [5.0, 9.0, 14.0, 20.0])}">${r[10].toFixed(2)}×</td>
             <td class="num" style="color:var(--emerald);">${r[11]}</td>
           </tr>`).join("");
       }
@@ -777,7 +792,7 @@
       const ver = DATA.base_version || "4.0";
       const comps = [
         { id: "TRA$", lbl: `TRA$H ${ver} Base`, col: "var(--gold)" },
-        ...(s5["TRA$H Rep"] ? [{ id: "TRA$H Rep", lbl: `TRA$H ${ver} Rep`, col: "#fb923c" }] : []),
+        ...(s5["TRA$ Rep"] ? [{ id: "TRA$ Rep", lbl: `TRA$H ${ver} Rep`, col: "#fb923c" }] : []),
         { id: "g4_24", lbl: "TRA$H 3.5 (g4_24)", col: "var(--violet)" },
         { id: "g4_38", lbl: "TRA$H 3.5 (g4_38)", col: "var(--sky)" },
       ];
