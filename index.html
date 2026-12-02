@@ -537,6 +537,8 @@
       const rm = DATA.real_market && DATA.real_market.audit_real_market;
       const rmEl = document.getElementById("rm-audit-tbody");
       if (rm && rmEl) {
+        const cX = rm["TRA$H X Final"];
+        const c9 = rm["TRA$H 9.0 Unified"];
         const c8 = rm["TRA$H 8.0 Multi-Asset Base"];
         const r8 = rm["TRA$H 8.0 Multi-Asset Rep"];
         const c7 = rm["TRA$H 7.0 Multi-Market Base"];
@@ -549,10 +551,25 @@
         const c4 = rm["TRA$ 4.0 Base"];
         const c3 = rm["TRA$ 3.5 (g4_24)"];
         const rows = [];
+        if (cX) rows.push([
+          `👑 TRA$H X FINAL (${(cX.markets || ["NQ","GC"]).join("+")} · Unified Mode)`, "is-tra",
+          `${cX.pts_mega.toFixed(1)}`, cX.pts_mega,
+          cX.s5_mean ?? cX.s3_mean, cX.s5_4of4 != null ? `${cX.s5_4of4}/5` : `${cX.s3_4of4}/3`,
+          cX.avg_pf, cX.min_pf, cX.sum_return_pct, cX.worst_fold_dd_pct, cX.ret_dd_ratio,
+          cX.brutal_stress ? `+${cX.brutal_stress.sum_return_pct.toFixed(2)}% (${cX.brutal_pts.toFixed(0)} Pkt · 2×Slip)` : "—",
+        ]);
+        if (c9) rows.push([
+          `🔥 TRA$H 9.0 Unified (${(c9.markets || ["NQ","GC"]).join("+")} · Multimodal + 7× Stress)`, "is-tra",
+          `${c9.pts_mega.toFixed(1)}`, c9.pts_mega,
+          c9.s5_mean ?? c9.s3_mean, c9.s5_4of4 != null ? `${c9.s5_4of4}/5` : `${c9.s3_4of4}/3`,
+          c9.avg_pf, c9.min_pf, c9.sum_return_pct, c9.worst_fold_dd_pct, c9.ret_dd_ratio,
+          c9.brutal_stress ? `+${c9.brutal_stress.sum_return_pct.toFixed(2)}% (${c9.brutal_pts.toFixed(0)} Pkt · 2×Slip)` : "—",
+        ]);
         if (c8 && (c8.promoted === true || c8.pts_mega > 706.7)) rows.push([
-          `👑 TRA$H 8.0 Multi-Asset Base (${(c8.markets || []).join("+")})`, "is-tra",
+          `🏆 TRA$H 8.0 APEX (${(c8.markets || []).join("+")})`, "is-tra",
           `${c8.pts_mega.toFixed(1)}`, c8.pts_mega,
-          c8.s3_mean, `${c8.s3_4of4}/3`, c8.avg_pf, c8.min_pf, c8.sum_return_pct, c8.worst_fold_dd_pct, c8.ret_dd_ratio,
+          c8.s5_mean ?? c8.s3_mean, c8.s5_4of4 != null ? `${c8.s5_4of4}/5` : `${c8.s3_4of4}/3`,
+          c8.avg_pf, c8.min_pf, c8.sum_return_pct, c8.worst_fold_dd_pct, c8.ret_dd_ratio,
           c8.brutal_stress ? `+${c8.brutal_stress.sum_return_pct.toFixed(2)}% (${c8.brutal_pts.toFixed(0)} Pkt)` : "—",
         ]);
         if (c8 && (c8.promoted === true || c8.pts_mega > 706.7) && r8) rows.push([
