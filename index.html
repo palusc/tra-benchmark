@@ -537,6 +537,10 @@
       const rm = DATA.real_market && DATA.real_market.audit_real_market;
       const rmEl = document.getElementById("rm-audit-tbody");
       if (rm && rmEl) {
+        const c8 = rm["TRA$H 8.0 Multi-Asset Base"];
+        const r8 = rm["TRA$H 8.0 Multi-Asset Rep"];
+        const c7 = rm["TRA$H 7.0 Multi-Market Base"];
+        const r7 = rm["TRA$H 7.0 Multi-Market Rep"];
         const c6 = rm["TRA$H 6.0 Base (TJR Limit)"];
         const r6 = rm["TRA$H 6.0 Rep (TJR Limit)"];
         const c5 = rm["TRA$H 5.0 Clean Base"];
@@ -545,6 +549,30 @@
         const c4 = rm["TRA$ 4.0 Base"];
         const c3 = rm["TRA$ 3.5 (g4_24)"];
         const rows = [];
+        if (c8 && (c8.promoted === true || c8.pts_mega > 706.7)) rows.push([
+          `👑 TRA$H 8.0 Multi-Asset Base (${(c8.markets || []).join("+")})`, "is-tra",
+          `${c8.pts_mega.toFixed(1)}`, c8.pts_mega,
+          c8.s3_mean, `${c8.s3_4of4}/3`, c8.avg_pf, c8.min_pf, c8.sum_return_pct, c8.worst_fold_dd_pct, c8.ret_dd_ratio,
+          c8.brutal_stress ? `+${c8.brutal_stress.sum_return_pct.toFixed(2)}% (${c8.brutal_pts.toFixed(0)} Pkt)` : "—",
+        ]);
+        if (c8 && (c8.promoted === true || c8.pts_mega > 706.7) && r8) rows.push([
+          `⚡ TRA$H 8.0 Multi-Asset Rep (${(r8.markets || []).join("+")})`, "is-rep",
+          `${r8.pts_mega.toFixed(1)}`, r8.pts_mega,
+          null, r8.positive_folds || "4/4", r8.avg_pf, r8.min_pf, r8.sum_return_pct, r8.worst_fold_dd_pct, r8.ret_dd_ratio,
+          r8.brutal_stress ? `+${r8.brutal_stress.sum_return_pct.toFixed(2)}% (2× Slip)` : "0,50% Risiko",
+        ]);
+        if (c7 && (c7.promoted === true || c7.pts_mega > 671.4)) rows.push([
+          `🏆 TRA$H 7.0 Multi-Market Base (${(c7.markets || ["NQ","GC"]).join("+")} · CPPI)`, "is-tra",
+          `${c7.pts_mega.toFixed(1)}`, c7.pts_mega,
+          c7.s3_mean, `${c7.s3_4of4}/3`, c7.avg_pf, c7.min_pf, c7.sum_return_pct, c7.worst_fold_dd_pct, c7.ret_dd_ratio,
+          c7.brutal_stress ? `+${c7.brutal_stress.sum_return_pct.toFixed(2)}% (${c7.brutal_pts.toFixed(0)} Pkt)` : "—",
+        ]);
+        if (c7 && (c7.promoted === true || c7.pts_mega > 671.4) && r7) rows.push([
+          `⚡ TRA$H 7.0 Multi-Market Rep (${(r7.markets || ["NQ","GC"]).join("+")})`, "is-rep",
+          `${r7.pts_mega.toFixed(1)}`, r7.pts_mega,
+          null, r7.positive_folds || "4/4", r7.avg_pf, r7.min_pf, r7.sum_return_pct, r7.worst_fold_dd_pct, r7.ret_dd_ratio,
+          r7.brutal_stress ? `+${r7.brutal_stress.sum_return_pct.toFixed(2)}% (2× Slip)` : "0,45% Risiko",
+        ]);
         const c6Promoted = c6 && (c6.promoted === true || c6.pts_15s_fix > 671.4);
         if (c6Promoted) rows.push([
           `🏆 TRA$H 6.0 Base (${c6.exec_key || "TJR Limit"} · ${c6.retrace_atr || 0.05} ATR)`, "is-tra",
@@ -559,7 +587,7 @@
           "0,65% Risiko-Modus",
         ]);
         if (c5) rows.push([
-          "★ TRA$H 5.0 Base (0,30% Fix · Market)", "is-tra",
+          "★ TRA$H 5.0 Base (NQ Single · 0,30% Fix)", "is-tra",
           `${c5.pts_9s.toFixed(1)} <span style="font-size:10px;opacity:0.8;">(773,6 P)</span>`, c5.pts_9s,
           c5.seed3.mean_pts, `${c5.seed3.all4_seeds}/3`, c5.avg_pf, c5.min_pf, c5.sum_return_pct, c5.worst_fold_dd_pct, c5.ret_dd_ratio,
           `+${c5.slip_2x.sum_return_pct.toFixed(2)}% (PF ${c5.slip_2x.avg_pf.toFixed(2)})`,
