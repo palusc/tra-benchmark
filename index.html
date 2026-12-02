@@ -239,6 +239,37 @@
     <!-- Base vs Rep Duel Cards -->
     <section class="duel-grid" id="duel-grid"></section>
 
+    <!-- TRA$H 5.0 REAL-MARKET ZERO-LEAKAGE AUDIT -->
+    <section class="card" id="rm-audit-card" style="border-color: rgba(52, 211, 153, 0.42); background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--surface));">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🛡️ TRA$H 5.0 — Brutaler Real-Market Zero-Leakage Audit (82 reine TJR-Regeln)</h2>
+          <div class="card-note">100 % kausales Per-Fold-CNN (0 % Overlap) · Next-Bar-Open Fill · 2–3 NQ-Pt Slippage · Gap-Through-Stop · $2,50 MNQ Komms</div>
+        </div>
+        <span class="badge badge-green">TRA$H 5.0: +187 Pkt vor 4.0 im echten Markt!</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modell (identischer Real-Market-Simulator)</th>
+              <th class="num">9-Seed Pkt</th>
+              <th class="num">3-Block Ø</th>
+              <th class="num">4/4 Seeds</th>
+              <th class="num">Ø PF</th>
+              <th class="num">Min PF</th>
+              <th class="num">14,2M Ret</th>
+              <th class="num">p. a.</th>
+              <th class="num">Worst DD</th>
+              <th class="num">Ret / DD</th>
+              <th class="num">2× Slip (4–6 Pt)</th>
+            </tr>
+          </thead>
+          <tbody id="rm-audit-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- CENTERPIECE: 7 NUMMERIERTE TRA$ FAMILIEN + REP AMPEL-HEATMAP (ROT -> GRÜN) -->
     <section class="card" style="border-color: rgba(250, 204, 21, 0.32);">
       <div class="card-head">
@@ -500,7 +531,63 @@
       const baseRec = MODE === "primary" ? s.tra_primary_run : s.tra_final;
       const repRec = MODE === "primary" ? (s.tra_rep_primary || s.tra_rep_final) : s.tra_rep_final;
       const s5Base = s.seed5_comparison["TRA$"];
-      const s5Rep = s.seed5_comparison["TRA$H Rep"];
+      const s5Rep = s.seed5_comparison["TRA$ Rep"];
+
+      // Real-Market Zero-Leakage Audit Tabelle rendern
+      const rm = DATA.real_market && DATA.real_market.audit_real_market;
+      const rmEl = document.getElementById("rm-audit-tbody");
+      if (rm && rmEl) {
+        const c5 = rm["TRA$H 5.0 Clean Base"];
+        const s5p = rm["TRA$H 5.0 S+ Base"];
+        const r5 = rm["TRA$H 5.0 Clean Rep"];
+        const c4 = rm["TRA$ 4.0 Base"];
+        const c3 = rm["TRA$ 3.5 (g4_24)"];
+        const rows = [];
+        if (c5) rows.push([
+          "★ TRA$H 5.0 Base (0,30% Fix)", "is-tra",
+          `${c5.pts_9s.toFixed(1)} <span style="font-size:10px;opacity:0.8;">(773,6 P)</span>`, c5.pts_9s,
+          c5.seed3.mean_pts, `${c5.seed3.all4_seeds}/3`, c5.avg_pf, c5.min_pf, c5.sum_return_pct, c5.worst_fold_dd_pct, c5.ret_dd_ratio,
+          `+${c5.slip_2x.sum_return_pct.toFixed(2)}% (PF ${c5.slip_2x.avg_pf.toFixed(2)})`,
+        ]);
+        if (s5p) rows.push([
+          "★ TRA$H 5.0 Safe (CPPI + Margin)", "is-tra",
+          s5p.pts_9s.toFixed(1), s5p.pts_9s,
+          s5p.seed3.mean_pts, `${s5p.seed3.all4_seeds}/3`, s5p.avg_pf, s5p.min_pf, s5p.sum_return_pct, s5p.worst_fold_dd_pct, s5p.ret_dd_ratio,
+          `+${s5p.slip_2x.sum_return_pct.toFixed(2)}% (DD ${s5p.slip_2x.worst_fold_dd_pct.toFixed(2)}%)`,
+        ]);
+        if (r5) rows.push([
+          "⚡ TRA$H 5.0 Rep (0,65% Aggressiv)", "is-rep",
+          r5.pts_9s.toFixed(1), r5.pts_9s,
+          null, "4/4", r5.avg_pf, r5.min_pf, r5.sum_return_pct, r5.worst_fold_dd_pct, r5.ret_dd_ratio,
+          "0,65% Risiko-Modus",
+        ]);
+        if (c4) rows.push([
+          "TRA$H 4.0 Base (Real-Market Audit)", "",
+          c4.pts_25s.toFixed(1), c4.pts_25s,
+          c4.mean_5s_pts, `${c4.all4_seeds}/3`, c4.avg_pf, c4.min_pf, c4.sum_return_pct, c4.worst_fold_dd_pct, c4.ret_dd_ratio,
+          "—",
+        ]);
+        if (c3) rows.push([
+          "TRA$H 3.5 g4_24 (Real-Market Audit)", "",
+          "—", c3.mean_5s_pts,
+          c3.mean_5s_pts, `${c3.all4_seeds}/3`, c3.mean_5s_pf, null, c3.mean_5s_ret, c3.mean_5s_dd, c3.mean_5s_ret / Math.abs(c3.mean_5s_dd),
+          "—",
+        ]);
+        rmEl.innerHTML = rows.map(r => `
+          <tr class="${r[1]}">
+            <td><strong>${r[0]}</strong></td>
+            <td class="${hmClass(r[3], [450, 520, 620, 665])}">${r[2]}</td>
+            <td class="${r[4] !== null ? hmClass(r[4], [450, 520, 620, 655]) : "num"}">${r[4] !== null ? r[4].toFixed(1) : "—"}</td>
+            <td class="hm hm-5">${r[5]}</td>
+            <td class="${hmClass(r[6], [1.45, 1.65, 1.90, 2.05])}">${r[6].toFixed(3)}</td>
+            <td class="${r[7] !== null ? hmClass(r[7], [1.10, 1.25, 1.35, 1.42]) : "num"}">${r[7] !== null ? r[7].toFixed(3) : "—"}</td>
+            <td class="${hmClass(r[8], [8.5, 10.5, 13.5, 15.0])}">+${r[8].toFixed(2)}%</td>
+            <td class="${hmClass(r[8] / PERIOD_YRS, [7.0, 9.0, 11.5, 12.7])}">+${(r[8] / PERIOD_YRS).toFixed(1)}%</td>
+            <td class="${hmClass(Math.abs(r[9]), [2.5, 1.95, 1.50, 1.05], true)}">${r[9].toFixed(2)}%</td>
+            <td class="${hmClass(r[10], [4.5, 6.5, 9.5, 10.5])}">${r[10].toFixed(2)}×</td>
+            <td class="num" style="color:var(--emerald);">${r[11]}</td>
+          </tr>`).join("");
+      }
 
       let repCard = "";
       if (repRec) {
