@@ -538,6 +538,7 @@
       const rmEl = document.getElementById("rm-audit-tbody");
       if (rm && rmEl) {
         const cX = rm["TRA$H X Final"];
+        const c95 = rm["TRA$H 9.5 Swarm"];
         const c9 = rm["TRA$H 9.0 Unified"];
         const c8 = rm["TRA$H 8.0 Multi-Asset Base"];
         const r8 = rm["TRA$H 8.0 Multi-Asset Rep"];
@@ -552,11 +553,18 @@
         const c3 = rm["TRA$ 3.5 (g4_24)"];
         const rows = [];
         if (cX) rows.push([
-          `👑 TRA$H X FINAL (${(cX.markets || ["NQ","GC"]).join("+")} · Unified Mode)`, "is-tra",
+          `👑 TRA$H X FINAL (${(cX.markets || ["NQ","GC"]).join("+")} · TJR Agent-Swarm Final)`, "is-tra",
           `${cX.pts_mega.toFixed(1)}`, cX.pts_mega,
           cX.s5_mean ?? cX.s3_mean, cX.s5_4of4 != null ? `${cX.s5_4of4}/5` : `${cX.s3_4of4}/3`,
           cX.avg_pf, cX.min_pf, cX.sum_return_pct, cX.worst_fold_dd_pct, cX.ret_dd_ratio,
           cX.brutal_stress ? `+${cX.brutal_stress.sum_return_pct.toFixed(2)}% (${cX.brutal_pts.toFixed(0)} Pkt · 2×Slip)` : "—",
+        ]);
+        if (c95) rows.push([
+          `⚡ TRA$H 9.5 Agent-Swarm (${(c95.markets || ["NQ","GC"]).join("+")} · Multi-TF Parallel)`, "is-tra",
+          `${c95.pts_mega.toFixed(1)}`, c95.pts_mega,
+          c95.s5_mean ?? c95.s3_mean, c95.s5_4of4 != null ? `${c95.s5_4of4}/5` : `${c95.s3_4of4}/3`,
+          c95.avg_pf, c95.min_pf, c95.sum_return_pct, c95.worst_fold_dd_pct, c95.ret_dd_ratio,
+          c95.brutal_stress ? `+${c95.brutal_stress.sum_return_pct.toFixed(2)}% (${c95.brutal_pts.toFixed(0)} Pkt · 2×Slip)` : "—",
         ]);
         if (c9) rows.push([
           `🔥 TRA$H 9.0 Unified (${(c9.markets || ["NQ","GC"]).join("+")} · Multimodal + 7× Stress)`, "is-tra",
