@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TRA$ — TJR Quant Benchmark (1.032 Modelle)</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151f31;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --sky: #38bdf8;
+      --violet: #c084fc;
+      --amber: #fb923c;
+      --teal: #2dd4bf;
+      --rose: #fb7185;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 720px;
+    }
+
+    /* Segmented mode toggle */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      min-height: 36px;
+    }
+    .mode-switch button[aria-pressed="true"] {
+      background: var(--gold);
+      color: #0b1120;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi.highlight {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.08), var(--surface));
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi.highlight .kpi-val { color: var(--gold); }
+    .kpi-delta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--emerald);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+    }
+    .pill.active {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    select, input[type="search"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      min-height: 36px;
+    }
+    input[type="search"] { min-width: 210px; }
+
+    /* Interactive Scatter Plot */
+    .chart-shell {
+      position: relative;
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas#scatter {
+      display: block;
+      width: 100%;
+      height: 440px;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(8, 12, 20, 0.96);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      min-width: 210px;
+      max-width: 270px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+      display: none;
+    }
+    .tooltip .tt-id {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .tooltip .tt-row strong { color: var(--text); }
+
+    /* 2-Column Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* Stress Test Bars */
+    .stress-item { margin-bottom: 14px; }
+    .stress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 11px;
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--text); }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    tbody tr { transition: background 0.1s; }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.07); }
+    tbody tr.is-tra { background: rgba(250, 204, 21, 0.09); }
+    tbody tr.is-tra:hover { background: rgba(250, 204, 21, 0.15); }
+    tbody tr.clickable { cursor: pointer; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(250,204,21,0.35); }
+    .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-sky { background: rgba(56,189,248,0.14); color: var(--sky); }
+    .badge-muted { background: rgba(148,163,184,0.12); color: var(--muted); }
+
+    /* Charts Gallery */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .img-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.15s;
+    }
+    .img-card:hover { border-color: var(--gold); }
+    .img-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .img-cap {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Native Dialog */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 0;
+      max-width: min(94vw, 960px);
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+    }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dlg-close {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .dlg-body { padding: 18px; max-height: 82vh; overflow-y: auto; }
+    .dlg-body img { width: 100%; height: auto; border-radius: 8px; }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .pillar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .pillar-name { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .pillar-pts { font-family: var(--mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @media (max-width: 640px) {
+      canvas#scatter { height: 340px; }
+      .kpi-val { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="eyebrow">TJR Quant Benchmark · 1.000-Punkte-System · Zero Leakage</span>
+        <h1>Final Champion: <span style="color:var(--gold)">TRA$</span> — Alle 1.032 Modelle</h1>
+        <div class="sub">
+          4 Walk-Forward Out-of-Sample Quartale (NQ Futures, 0,30 % Risiko/Trade, 0,04R Slippage, 12-Bar Embargo).
+          Tippe auf jeden Punkt im Diagramm oder jede Zeile in der Rangliste für volle Detail-Metriken.
+        </div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="TRA$ Bewertungsmodus">
+        <button id="btn-primary" aria-pressed="true">TRA$ Primär (863,0)</button>
+        <button id="btn-seed25" aria-pressed="false">TRA$ 25-Seed (806,5)</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <!-- Interactive Scatter Plot of ALL 1032 Models -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Interaktive Modell-Landschaft — Alle 1.032 Modelle</h2>
+          <div class="card-note">Klicke oder fahre über einen Punkt für exakte Kennzahlen · Prop-Firm-Safe-Zone (&lt; 1,2 % DD) grün markiert</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="font-size:12px;color:var(--muted);">X:
+            <select id="x-axis">
+              <option value="abs_dd" selected>Worst-Fold DD (%)</option>
+              <option value="seq">Chronologische Nr.</option>
+              <option value="trades">Trades</option>
+              <option value="min_pf">Min Profit Factor</option>
+              <option value="auc_avg">Ø AUC (L/S)</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:var(--muted);">Y:
+            <select id="y-axis">
+              <option value="ret" selected>Gesamtrendite (%)</option>
+              <option value="benchmark_points">Benchmark-Punkte (0–1000)</option>
+              <option value="avg_pf">Ø Profit Factor</option>
+              <option value="ret_dd">Rendite / DD (×)</option>
+            </select>
+          </label>
+          <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="only-4of4" /> Nur 4/4 Quartale
+          </label>
+        </div>
+      </div>
+      <div class="controls" id="stage-pills"></div>
+      <div class="chart-shell">
+        <canvas id="scatter"></canvas>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- 5-Seed Stress Test + Architecture -->
+    <section class="grid-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Unabhängiger 5-Seed-Stresstest</h2>
+            <div class="card-note">Beweis gegen Seed-Zufall auf 5 komplett neuen Seed-Blöcken</div>
+          </div>
+          <span class="badge badge-gold">TRA$: 5/5 Seeds 4/4</span>
+        </div>
+        <div id="stress-bars"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">TRA$ Finale Architektur & Quartale (Q1–Q4)</h2>
+            <div class="card-note">67 % optimierte g4_24-Familie + 33 % ExtraTrees + asymmetrisches Vision-CNN</div>
+          </div>
+          <span class="badge badge-green">models/TRA$.joblib</span>
+        </div>
+        <div id="arch-box" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fold</th><th>Zeitraum</th><th class="num">Trades</th><th class="num">Return</th><th class="num">MaxDD</th><th class="num">PF</th><th class="num">AUC L/S</th>
+              </tr>
+            </thead>
+            <tbody id="q-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rubrik-für-Rubrik Sieger -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Rubrik-für-Rubrik Vergleich — TRA$ vs. alte Rekordhalter</h2>
+          <div class="card-note">Jede einzelne Kennzahl aus allen 1.032 Modellen im direkten Vergleich</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rubrik</th>
+              <th>Alter Rekordhalter</th>
+              <th class="num">Alter Wert</th>
+              <th class="num">TRA$ Primär</th>
+              <th class="num">TRA$ 25-Seed</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rubrik-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- High-Res Visual Dashboards -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Hochauflösende Benchmark-Grafiken (Antippen zum Zoomen)</h2>
+          <div class="card-note">Komplettübersicht, Top-15-Säulen-Breakdown, 7-Achsen-Radar & Quartals-Beweis</div>
+        </div>
+      </div>
+      <div class="img-grid">
+        <div class="img-card" data-zoom="tra_benchmark_master.png" data-caption="TJR Master Benchmark Dashboard — Alle 1.032 Modelle">
+          <img src="tra_benchmark_master.png" alt="Master Benchmark Dashboard" loading="lazy" />
+          <div class="img-cap"><span>1. Master-Dashboard (4 Panels · alle 1.032 Modelle)</span><span class="badge badge-sky">Zoom</span></div>
+        </div>
+        <div class="img-card" data-zoom="tra_category_champions.png" data-caption="TRA$ vs. Historische Rekordhalter — Radar & Q1–Q4">
+          <img src="tra_category_champions.png" alt="Rubrik-Profil und Quartals-Beweis" loading="lazy" />
+          <div class="img-cap"><span>2. 7-Rubriken-Radar & Quartals-Beweis (Q1–Q4)</span><span class="badge badge-sky">Zoom</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable & Sortable Full Leaderboard of all 1032 models -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Vollständige Rangliste — Alle 1.032 Modelle</h2>
+          <div class="card-note">Suche nach ID (z. B. <code>TRA$</code>, <code>g4_24</code>, <code>v150</code>, <code>c005</code>), sortiere Spalten oder klicke eine Zeile für Details</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="search" id="search-box" placeholder="Modell suchen (z. B. TRA$, g4_24)..." />
+          <select id="stage-filter">
+            <option value="ALL">Alle Stufen (1.032)</option>
+            <option value="TRA$ Final">TRA$ Final</option>
+            <option value="TRA$ Opt-Läufe">TRA$ Opt-Läufe</option>
+            <option value="Mega Gen 4">Mega Gen 4</option>
+            <option value="Mega Gen 1-3">Mega Gen 1–3</option>
+            <option value="Meta-Ensemble">Meta-Ensemble</option>
+            <option value="Children 100">Children 100</option>
+            <option value="v100 (Exploration/Evol.)">v100</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num sortable" data-col="rank">#</th>
+              <th class="sortable" data-col="id">Modell</th>
+              <th class="sortable" data-col="stage">Stufe</th>
+              <th class="num sortable" data-col="benchmark_points">Punkte</th>
+              <th>Tier</th>
+              <th class="num sortable" data-col="pos">Pos</th>
+              <th class="num sortable" data-col="avg_pf">Ø PF</th>
+              <th class="num sortable" data-col="min_pf">Min PF</th>
+              <th class="num sortable" data-col="ret">Rendite</th>
+              <th class="num sortable" data-col="dd">MaxDD</th>
+              <th class="num sortable" data-col="ret_dd">Ret/DD</th>
+              <th class="num sortable" data-col="trades">Trades</th>
+              <th class="num sortable" data-col="auc_avg">Ø AUC</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="page-info"></span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="prev-page">← Zurück</button>
+          <button class="btn" id="next-page">Weiter →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail / Zoom Native Dialog -->
+  <dialog id="modal">
+    <div class="dlg-head">
+      <strong id="modal-title" style="font-size:15px;">Details</strong>
+      <button class="dlg-close" id="modal-close">Schließen</button>
+    </div>
+    <div class="dlg-body" id="modal-body"></div>
+  </dialog>
+
+  <script>
+    const STAGE_COLORS = {
+      "v100 (Exploration/Evol.)": "#64748b",
+      "Children 100": "#38bdf8",
+      "Mega Gen 1-3": "#818cf8",
+      "Mega Gen 4": "#c084fc",
+      "Meta-Ensemble": "#fb923c",
+      "TRA$ Opt-Läufe": "#2dd4bf",
+      "TRA$ Final": "#facc15"
+    };
+
+    let DATA = null;
+    let MODE = "primary"; // 'primary' | 'seed25'
+    let activeStages = new Set(Object.keys(STAGE_COLORS));
+    let sortCol = "benchmark_points";
+    let sortDir = -1;
+    let curPage = 0;
+    const PAGE_SIZE = 30;
+    let plottedPts = [];
+
+    const modal = document.getElementById("modal");
+    document.getElementById("modal-close").onclick = () => modal.close();
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+    function openImageModal(src, title) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = `<img src="${src}" alt="${title}" />`;
+      modal.showModal();
+    }
+
+    function openModelModal(m) {
+      document.getElementById("modal-title").textContent = `${m.id} — ${m.benchmark_points.toFixed(1)} / 1.000 Pkt (${m.tier})`;
+      const bd = m.breakdown || {};
+      const foldRows = (m.folds || []).map((f, i) => `
+        <tr>
+          <td>Q${i + 1}</td>
+          <td>${f.period || ""}</td>
+          <td class="num">${f.trades}</td>
+          <td class="num" style="color:${f.return_pct >= 0 ? "var(--emerald)" : "var(--rose)"}">${f.return_pct >= 0 ? "+" : ""}${f.return_pct.toFixed(2)}%</td>
+          <td class="num">${f.max_dd_pct.toFixed(2)}%</td>
+          <td class="num"><strong>${f.profit_factor.toFixed(3)}</strong></td>
+          <td class="num">${(f.auc_l || 0).toFixed(4)} / ${(f.auc_s || 0).toFixed(4)}</td>
+        </tr>`).join("");
+      document.getElementById("modal-body").innerHTML = `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="badge badge-gold">Rang #${m.rank}</span>
+          <span class="badge badge-sky">${m.stage}</span>
+          <span class="badge badge-muted">${m.phase}</span>
+          <span class="badge badge-green">Pos: ${m.pos}/4 · ${m.trades} Trades</span>
+        </div>
+        <div class="pillar-grid">
+          <div class="pillar"><div class="pillar-name">PF-Qualität (220)</div><div class="pillar-pts">${(bd.pf_quality ?? 0).toFixed(1)}</div></div>
+          <div class="pillar"><div class="pillar-name">Calmar Ret/DD (220)</div><div class="pillar-pts">${(bd.calmar_efficiency ?? 0).toFixed(1)}</div></div>
+          <div class="pillar"><div class="pillar-name">DD-Sicherheit (180)</div><div class="pillar-pts">${(bd.dd_safety ?? 0).toFixed(1)}</div></div>
+          <div class="pillar"><div class="pillar-name">Rendite (160)</div><div class="pillar-pts">${(bd.return_power ?? 0).toFixed(1)}</div></div>
+          <div class="pillar"><div class="pillar-name">Konstanz (120)</div><div class="pillar-pts">${(bd.consistency_sig ?? 0).toFixed(1)}</div></div>
+          <div class="pillar"><div class="pillar-name">AUC-Skill (100)</div><div class="pillar-pts">${(bd.auc_skill ?? 0).toFixed(1)}</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fold</th><th>Zeitraum</th><th class="num">Trades</th><th class="num">Return</th><th class="num">MaxDD</th><th class="num">PF</th><th class="num">AUC L/S</th></tr></thead>
+            <tbody>${foldRows}</tbody>
+          </table>
+        </div>`;
+      modal.showModal();
+    }
+
+    function renderKPIs() {
+      const s = DATA.summary;
+      const cur = MODE === "primary" ? s.tra_primary_run : s.tra_final;
+      const g = DATA.byId["g4_24"];
+      const s5 = s.seed5_comparison["TRA$"];
+      const g5 = s.seed5_comparison["g4_24"];
+
+      const items = [
+        { cls: "highlight", label: "Benchmark-Score", val: `${cur.benchmark_points.toFixed(1)}`, delta: `${cur.tier} · vs g4_24 ${g.benchmark_points.toFixed(1)}` },
+        { cls: "highlight", label: "5-Seed Ø Punkte", val: `${s5.mean_pts.toFixed(1)}`, delta: `+${(s5.mean_pts - g5.mean_pts).toFixed(1)} vs g4_24 · ${s5.all4_seeds}/5 4/4` },
+        { cls: "", label: "Gesamtrendite", val: `+${cur.sum_return_pct.toFixed(2)}%`, delta: `+${cur.total_r.toFixed(1)} R · ${cur.trades} Trades` },
+        { cls: "", label: "Worst-Fold DD", val: `${cur.worst_fold_dd_pct.toFixed(2)}%`, delta: `Rekord (< 1 % Prop-Firm Safe)` },
+        { cls: "", label: "Rendite / DD", val: `${cur.ret_dd_ratio.toFixed(2)}×`, delta: `5-Seed Ø: ${s5.mean_ret_dd.toFixed(2)}× (g4_24: ${g5.mean_ret_dd.toFixed(2)}×)` },
+        { cls: "", label: "Ø Profit Factor", val: `${cur.avg_pf.toFixed(3)}`, delta: `Min-PF: ${cur.min_pf.toFixed(3)} (alter Rekord 1.741)` },
+        { cls: "", label: "All-Around-Score", val: `${cur.all_around_score.toFixed(2)}`, delta: `6 / 6 Ziele · g4_24: 10.94` },
+      ];
+      document.getElementById("kpi-grid").innerHTML = items.map(it => `
+        <div class="kpi ${it.cls}">
+          <span class="kpi-label">${it.label}</span>
+          <span class="kpi-val">${it.val}</span>
+          <span class="kpi-delta">${it.delta}</span>
+        </div>`).join("");
+
+      // Quarterly table for current mode
+      document.getElementById("q-tbody").innerHTML = (cur.folds || []).map((f, i) => `
+        <tr>
+          <td><strong>Q${i + 1}</strong></td>
+          <td>${f.period}</td>
+          <td class="num">${f.trades}</td>
+          <td class="num" style="color:var(--emerald);font-weight:700;">+${f.return_pct.toFixed(2)}%</td>
+          <td class="num">${f.max_dd_pct.toFixed(2)}%</td>
+          <td class="num"><strong>${f.profit_factor.toFixed(3)}</strong></td>
+          <td class="num">${f.auc_l.toFixed(4)} / ${f.auc_s.toFixed(4)}</td>
+        </tr>`).join("");
+    }
+
+    function renderStressAndArch() {
+      const s5 = DATA.summary.seed5_comparison;
+      const metrics = [
+        { key: "mean_pts", label: "5-Seed Ø Benchmark-Punkte (0–1.000)", max: 850, fmt: v => `${v.toFixed(1)} Pkt` },
+        { key: "min_pts", label: "Schlechtester Einzel-Seed (Worst Case)", max: 850, fmt: v => `${v.toFixed(1)} Pkt` },
+        { key: "mean_pf", label: "5-Seed Ø Profit Factor", max: 2.3, fmt: v => `${v.toFixed(3)}` },
+        { key: "mean_ret_dd", label: "5-Seed Ø Rendite / Drawdown", max: 16, fmt: v => `${v.toFixed(2)}×` },
+        { key: "mean_ret", label: "5-Seed Ø Gesamtrendite (%)", max: 17, fmt: v => `+${v.toFixed(2)}%` },
+      ];
+      const comps = [
+        { id: "TRA$", col: "var(--gold)" },
+        { id: "g4_24", col: "var(--violet)" },
+        { id: "g4_38", col: "var(--sky)" },
+      ];
+      document.getElementById("stress-bars").innerHTML = metrics.map(mt => `
+        <div class="stress-item">
+          <div class="stress-head"><span>${mt.label}</span></div>
+          ${comps.map(c => {
+            const val = s5[c.id][mt.key];
+            const pct = Math.min(100, Math.max(4, (val / mt.max) * 100));
+            return `<div class="bar-row">
+              <span style="color:${c.col};font-weight:700;">${c.id}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${c.col};"></div></div>
+              <span style="text-align:right;color:${c.id === "TRA$" ? "var(--gold)" : "var(--text)"};font-weight:${c.id === "TRA$" ? 700 : 400};">${mt.fmt(val)}</span>
+            </div>`;
+          }).join("")}
+        </div>`).join("");
+
+      const tf = DATA.summary.tra_final;
+      const weights = Object.entries(tf.weights).sort((a, b) => b[1] - a[1]);
+      document.getElementById("arch-box").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          ${weights.map(([k, w]) => `<span class="badge ${k.includes("et_") ? "badge-sky" : "badge-gold"}">${k}: ${(w * 100).toFixed(1)}%</span>`).join("")}
+        </div>
+        <div style="font-size:12px;color:var(--muted);font-family:var(--mono);">
+          Session: ny_only (08–15 EST) · Long: CNN ${(tf.w_cnn_l * 100).toFixed(0)}% / q=${tf.q_l} · Short: CNN ${(tf.w_cnn_s * 100).toFixed(0)}% / q=${tf.q_s}
+        </div>`;
+    }
+
+    function renderRubrikTable() {
+      const tp = DATA.summary.tra_primary_run;
+      const tf = DATA.summary.tra_final;
+      const s5 = DATA.summary.seed5_comparison;
+      const rows = [
+        ["1.000-Pkt Benchmark", "g4_24", "804,2 Pkt", `${tp.benchmark_points.toFixed(1)} Pkt`, `${tf.benchmark_points.toFixed(1)} Pkt`, "Neuer Rekord (beide!)"],
+        ["All-Around-Score", "g4_24", "10.944 (6/6)", `${tp.all_around_score.toFixed(3)} (6/6)`, `${tf.all_around_score.toFixed(3)} (6/6)`, "Neuer Rekord (beide!)"],
+        ["5-Seed-Stabilität", "g4_24 / g4_38", "521,9 / 414,2 Pkt", "—", `${s5["TRA$"].mean_pts.toFixed(1)} Pkt (5/5 4/4)`, "+208 Pkt Vorsprung"],
+        ["Niedrigster Drawdown", "g4_24", "−0,99 %", `${tp.worst_fold_dd_pct.toFixed(2)} %`, `${tf.worst_fold_dd_pct.toFixed(2)} %`, "Neuer Rekord (beide!)"],
+        ["Bestes Rendite / DD", "g4_24", "16,48×", `${tp.ret_dd_ratio.toFixed(2)}×`, `${tf.ret_dd_ratio.toFixed(2)}×`, "Neuer Rekord"],
+        ["Höchster Ø Profit Factor", "g4_24", "2.178", `${tp.avg_pf.toFixed(3)}`, `${tf.avg_pf.toFixed(3)}`, "Neuer Rekord"],
+        ["Höchster Min-PF (Konstanz)", "v150", "1.741", `${tp.min_pf.toFixed(3)}`, `${tf.min_pf.toFixed(3)}`, "Neuer Rekord (beide!)"],
+        ["Gesamtrendite (4/4)", "v307 (−3,53% DD)", "+17,69 %", `+${tp.sum_return_pct.toFixed(2)} %`, `+${tf.sum_return_pct.toFixed(2)} %`, "3,8× weniger DD"],
+        ["Ø AUC (Long / Short)", "g4_24", "0.5466 / 0.5201", `${tp.avg_auc_l.toFixed(4)} / ${tp.avg_auc_s.toFixed(4)}`, `${tf.avg_auc_l.toFixed(4)} / ${tf.avg_auc_s.toFixed(4)}`, "Besser als g4_24"],
+      ];
+      document.getElementById("rubrik-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td>
+          <td style="color:var(--muted);">${r[1]}</td>
+          <td class="num">${r[2]}</td>
+          <td class="num" style="color:var(--gold);font-weight:700;">${r[3]}</td>
+          <td class="num" style="color:var(--emerald);font-weight:700;">${r[4]}</td>
+          <td><span class="badge badge-green">${r[5]}</span></td>
+        </tr>`).join("");
+    }
+
+    function renderStagePills() {
+      const counts = {};
+      for (const m of DATA.models) counts[m.stage] = (counts[m.stage] || 0) + 1;
+      const el = document.getElementById("stage-pills");
+      el.innerHTML = Object.entries(STAGE_COLORS).map(([st, col]) => `
+        <button class="pill ${activeStages.has(st) ? "active" : ""}" data-stage="${st}">
+          <span class="dot" style="background:${col};"></span>${st} (${counts[st] || 0})
+        </button>`).join("");
+      el.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const st = btn.dataset.stage;
+          if (activeStages.has(st) && activeStages.size > 1) activeStages.delete(st);
+          else activeStages.add(st);
+          renderStagePills();
+          drawScatter();
+        };
+      });
+    }
+
+    function drawScatter() {
+      const canvas = document.getElementById("scatter");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      const pad = { l: 54, r: 22, t: 18, b: 42 };
+      const xKey = document.getElementById("x-axis").value;
+      const yKey = document.getElementById("y-axis").value;
+      const only4 = document.getElementById("only-4of4").checked;
+
+      const pts = DATA.models.filter(m => activeStages.has(m.stage) && (!only4 || m.pos === 4));
+      const xs = pts.map(m => m[xKey]);
+      const ys = pts.map(m => m[yKey]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const spanX = Math.max(1e-6, maxX - minX);
+      const spanY = Math.max(1e-6, maxY - minY);
+      const x0 = minX - spanX * 0.04, x1 = maxX + spanX * 0.04;
+      const y0 = minY - spanY * 0.06, y1 = maxY + spanY * 0.06;
+
+      const sx = v => pad.l + ((v - x0) / (x1 - x0)) * (W - pad.l - pad.r);
+      const sy = v => H - pad.b - ((v - y0) / (y1 - y0)) * (H - pad.t - pad.b);
+
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, W, H);
+
+      // Safe zone for DD
+      if (xKey === "abs_dd" && 1.2 > x0) {
+        const zx = Math.min(W - pad.r, sx(1.2));
+        ctx.fillStyle = "rgba(52, 211, 153, 0.08)";
+        ctx.fillRect(pad.l, pad.t, Math.max(0, zx - pad.l), H - pad.t - pad.b);
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(zx, pad.t); ctx.lineTo(zx, H - pad.b); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Grid
+      ctx.strokeStyle = "rgba(148,163,184,0.12)";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 5; i++) {
+        const val = y0 + (y1 - y0) * (i / 5);
+        const y = sy(val);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillText(val.toFixed(yKey === "benchmark_points" ? 0 : 1), pad.l - 7, y + 4);
+      }
+      ctx.textAlign = "center";
+      for (let i = 0; i <= 5; i++) {
+        const val = x0 + (x1 - x0) * (i / 5);
+        const x = sx(val);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+        ctx.fillText(val.toFixed(xKey === "auc_avg" ? 3 : (xKey === "seq" || xKey === "trades" ? 0 : 1)), x, H - pad.b + 16);
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11.5px -apple-system, sans-serif";
+      const xLbl = document.getElementById("x-axis").selectedOptions[0].textContent;
+      const yLbl = document.getElementById("y-axis").selectedOptions[0].textContent;
+      ctx.fillText(xLbl, pad.l + (W - pad.l - pad.r) / 2, H - 8);
+      ctx.save();
+      ctx.translate(14, pad.t + (H - pad.t - pad.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLbl, 0, 0);
+      ctx.restore();
+
+      const srcCand = DATA.summary.tra_final.source_candidate;
+      plottedPts = [];
+      for (const m of pts) {
+        const px = sx(m[xKey]), py = sy(m[yKey]);
+        const isSpecial = m.id === "TRA$" || m.id === srcCand || m.id === "g4_24" || m.id === "g4_38" || m.id === "v150";
+        const r = (m.id === "TRA$" || m.id === srcCand) ? 7.5 : (isSpecial ? 5.5 : (m.pos === 4 ? 3.2 : 2.2));
+        plottedPts.push({ m, px, py, r });
+        if (isSpecial) continue;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = STAGE_COLORS[m.stage] || "#94a3b8";
+        ctx.globalAlpha = m.pos === 4 ? 0.68 : 0.30;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw key landmarks on top
+      for (const p of plottedPts) {
+        const id = p.m.id;
+        if (id !== "TRA$" && id !== srcCand && id !== "g4_24" && id !== "g4_38" && id !== "v150") continue;
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = (id === "TRA$" || id === srcCand) ? "#facc15" : (id === "g4_24" ? "#e879f9" : (id === "g4_38" ? "#38bdf8" : "#34d399"));
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#080c14";
+        ctx.stroke();
+
+        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.fillStyle = ctx.fillStyle;
+        ctx.textAlign = "left";
+        const tag = id === srcCand ? "TRA$ Primär" : (id === "TRA$" ? "TRA$ 25-Seed" : id);
+        ctx.fillText(tag, p.px + 9, p.py + (id === "TRA$" ? 13 : -6));
+      }
+    }
+
+    function setupScatterInteraction() {
+      const canvas = document.getElementById("scatter");
+      const tt = document.getElementById("tooltip");
+      function findNearest(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left, y = clientY - rect.top;
+        let best = null, bestD = 20 * 20;
+        for (const p of plottedPts) {
+          const d = (p.px - x) ** 2 + (p.py - y) ** 2;
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        return { best, x, y, rect };
+      }
+      canvas.addEventListener("mousemove", (e) => {
+        const { best, x, y, rect } = findNearest(e.clientX, e.clientY);
+        if (!best) { tt.style.display = "none"; return; }
+        const m = best.m;
+        tt.innerHTML = `
+          <div class="tt-id">${m.id} <span style="color:var(--muted);font-weight:400;">(#${m.rank})</span></div>
+          <div class="tt-row"><span>Stufe</span><strong>${m.stage}</strong></div>
+          <div class="tt-row"><span>Punkte</span><strong style="color:var(--gold)">${m.benchmark_points.toFixed(1)} (${m.tier})</strong></div>
+          <div class="tt-row"><span>Rendite / DD</span><strong>+${m.ret.toFixed(2)}% / ${m.dd.toFixed(2)}%</strong></div>
+          <div class="tt-row"><span>Ret/DD · Trades</span><strong>${m.ret_dd.toFixed(2)}× · ${m.trades}</strong></div>
+          <div class="tt-row"><span>Ø PF / Min PF</span><strong>${m.avg_pf.toFixed(3)} / ${m.min_pf.toFixed(3)}</strong></div>
+          <div class="tt-row"><span>AUC L / S</span><strong>${m.auc_l.toFixed(4)} / ${m.auc_s.toFixed(4)}</strong></div>`;
+        tt.style.display = "block";
+        const left = x + 16 + 240 > rect.width ? Math.max(8, x - 245) : x + 16;
+        const top = Math.max(8, Math.min(rect.height - 155, y - 20));
+        tt.style.left = `${left}px`;
+        tt.style.top = `${top}px`;
+      });
+      canvas.addEventListener("mouseleave", () => { tt.style.display = "none"; });
+      canvas.addEventListener("click", (e) => {
+        const { best } = findNearest(e.clientX, e.clientY);
+        if (best) openModelModal(best.m);
+      });
+    }
+
+    function renderLeaderboard() {
+      const q = document.getElementById("search-box").value.trim().toLowerCase();
+      const st = document.getElementById("stage-filter").value;
+      const srcCand = DATA.summary.tra_final.source_candidate;
+
+      let rows = DATA.models.filter(m => {
+        if (st !== "ALL" && m.stage !== st) return false;
+        if (q && !m.id.toLowerCase().includes(q) && !m.phase.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      rows.sort((a, b) => {
+        const va = a[sortCol], vb = b[sortCol];
+        if (typeof va === "string") return sortDir * va.localeCompare(vb);
+        return sortDir * (va - vb);
+      });
+
+      const maxPage = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1);
+      if (curPage > maxPage) curPage = maxPage;
+      const slice = rows.slice(curPage * PAGE_SIZE, (curPage + 1) * PAGE_SIZE);
+
+      const tb = document.getElementById("lb-tbody");
+      tb.innerHTML = slice.map(m => {
+        const isTra = m.id === "TRA$" || m.id === srcCand;
+        const label = m.id === "TRA$" ? "★ TRA$ (25-Seed)" : (m.id === srcCand ? "★ TRA$ (Primär)" : m.id);
+        return `<tr class="clickable ${isTra ? "is-tra" : ""}" data-id="${m.id}">
+          <td class="num">${m.rank}</td>
+          <td><strong style="color:${isTra ? "var(--gold)" : (m.id === "g4_24" ? "var(--violet)" : "var(--text)")}">${label}</strong></td>
+          <td style="color:var(--muted);">${m.stage}</td>
+          <td class="num"><strong style="color:${isTra ? "var(--gold)" : "var(--text)"}">${m.benchmark_points.toFixed(1)}</strong></td>
+          <td><span class="badge ${m.benchmark_points >= 820 ? "badge-gold" : (m.benchmark_points >= 740 ? "badge-green" : "badge-muted")}">${m.tier}</span></td>
+          <td class="num">${m.pos}/4</td>
+          <td class="num">${m.avg_pf.toFixed(3)}</td>
+          <td class="num">${m.min_pf.toFixed(3)}</td>
+          <td class="num" style="color:${m.ret >= 0 ? "var(--emerald)" : "var(--rose)"}">${m.ret >= 0 ? "+" : ""}${m.ret.toFixed(2)}%</td>
+          <td class="num">${m.dd.toFixed(2)}%</td>
+          <td class="num">${m.ret_dd.toFixed(2)}×</td>
+          <td class="num">${m.trades}</td>
+          <td class="num">${m.auc_avg.toFixed(4)}</td>
+        </tr>`;
+      }).join("");
+
+      tb.querySelectorAll("tr").forEach(tr => {
+        tr.onclick = () => openModelModal(DATA.byId[tr.dataset.id]);
+      });
+
+      document.getElementById("page-info").textContent =
+        `Zeige ${rows.length ? curPage * PAGE_SIZE + 1 : 0}–${Math.min(rows.length, (curPage + 1) * PAGE_SIZE)} von ${rows.length} Modellen`;
+      document.getElementById("prev-page").disabled = curPage <= 0;
+      document.getElementById("next-page").disabled = curPage >= maxPage;
+    }
+
+    async function init() {
+      const resp = await fetch("data.json");
+      const raw = await resp.json();
+      for (const m of raw.models) {
+        m.abs_dd = Math.abs(m.dd);
+        m.auc_avg = 0.5 * (m.auc_l + m.auc_s);
+      }
+      const byId = {};
+      for (const m of raw.models) byId[m.id] = m;
+      DATA = { ...raw, byId };
+
+      renderKPIs();
+      renderStressAndArch();
+      renderRubrikTable();
+      renderStagePills();
+      drawScatter();
+      setupScatterInteraction();
+      renderLeaderboard();
+
+      document.getElementById("btn-primary").onclick = () => {
+        MODE = "primary";
+        document.getElementById("btn-primary").setAttribute("aria-pressed", "true");
+        document.getElementById("btn-seed25").setAttribute("aria-pressed", "false");
+        renderKPIs();
+      };
+      document.getElementById("btn-seed25").onclick = () => {
+        MODE = "seed25";
+        document.getElementById("btn-primary").setAttribute("aria-pressed", "false");
+        document.getElementById("btn-seed25").setAttribute("aria-pressed", "true");
+        renderKPIs();
+      };
+      ["x-axis", "y-axis", "only-4of4"].forEach(id => {
+        document.getElementById(id).addEventListener("change", drawScatter);
+      });
+      document.getElementById("search-box").addEventListener("input", () => { curPage = 0; renderLeaderboard(); });
+      document.getElementById("stage-filter").addEventListener("change", () => { curPage = 0; renderLeaderboard(); });
+      document.getElementById("prev-page").onclick = () => { curPage--; renderLeaderboard(); };
+      document.getElementById("next-page").onclick = () => { curPage++; renderLeaderboard(); };
+      document.querySelectorAll("th.sortable").forEach(th => {
+        th.onclick = () => {
+          const col = th.dataset.col;
+          if (sortCol === col) sortDir *= -1;
+          else { sortCol = col; sortDir = col === "rank" || col === "id" || col === "stage" ? 1 : -1; }
+          curPage = 0;
+          renderLeaderboard();
+        };
+      });
+      document.querySelectorAll(".img-card").forEach(card => {
+        card.onclick = () => openImageModal(card.dataset.zoom, card.dataset.caption);
+      });
+      window.addEventListener("resize", drawScatter);
+    }
+
+    init();
+  </script>
+</body>
+</html>
